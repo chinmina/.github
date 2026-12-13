@@ -11,7 +11,7 @@ shed publishes through four channels:
 
 It publishes no container image and no npm package. Release tokens come from the `chinmina` release GitHub App (`token-source: app`).
 
-The guide [Adopting the release pipeline](../../guides/adopting-the-release-pipeline.md) explains each file. The guide uses `<OWNER>` where this example uses `chinmina`, and `<REPO>` and `<TOOL>` where this example uses `shed`.
+The guide [Releasing tools with GoReleaser](../../guides/releasing-with-goreleaser.md) explains each file. The guide uses `<OWNER>` where this example uses `chinmina`, and `<REPO>` and `<TOOL>` where this example uses `shed`.
 
 ## Files
 

@@ -6,7 +6,7 @@ Publishing uses npm trusted publishing. The release job's OIDC token authenticat
 
 ## Before you start
 
-- The repository releases through the pipeline. See [Adopting the release pipeline](adopting-the-release-pipeline.md).
+- The repository releases through `goreleaser-release.yml`. See [Releasing tools with GoReleaser](releasing-with-goreleaser.md).
 - The tag caller is named `.github/workflows/release.yml`. npm trusted publishing matches the caller's filename.
 - You can create packages in the npm scope you will publish under.
 

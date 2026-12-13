@@ -1,11 +1,12 @@
 # Reusable workflows
 
-This repository publishes three reusable workflows. Consumers call each one from a workflow in their own repository, pinned to `@verified-actions`.
+This repository publishes four reusable workflows. Consumers call each one from a workflow in their own repository, pinned to `@verified-actions`.
 
 | Workflow | Called on | Purpose |
 | -------- | --------- | ------- |
 | [`release-please.yml`](#release-pleaseyml) | push to the default branch | Opens the Release PR. On merge, creates a draft release and its `v*` tag. |
 | [`goreleaser-release.yml`](#goreleaser-releaseyml) | push of a `v*` tag | Builds, attests, and publishes the release and its packages. |
+| [`library-release.yml`](#library-releaseyml) | push of a `v*` tag | Tests a library, packages deterministic source archives, attests them, and publishes the release. |
 | [`conventional-pr-title.yml`](#conventional-pr-titleyml) | pull request events | Checks the PR title follows Conventional Commits. |
 
 ## Version pinning
@@ -134,6 +135,59 @@ goreleaser receives the package-repository token as `HOMEBREW_GITHUB_TOKEN` when
 12. Attest every file in `dist/checksums.txt`, and `install.sh`, with [`attest-artifacts`](../../.github/actions/attest-artifacts/).
 13. **npm on.** Publish the npm packages with the `npm-publish` action.
 14. Publish the release. A tag containing `-` is published as a prerelease; any other tag is marked latest.
+
+## `library-release.yml`
+
+Source: [`.github/workflows/library-release.yml`](../../.github/workflows/library-release.yml)
+
+Tests a library through `just`, packages deterministic source archives with `git archive`, uploads the archives and `checksums.txt` to the release-please draft, attests the archives, and publishes the release last.
+
+| Property | Value |
+| -------- | ----- |
+| Job environment | `release` |
+| Caller permissions | `contents: write`, `id-token: write`, `attestations: write` |
+| Secrets | None |
+
+### Inputs
+
+| Input | Type | Default | Description |
+| ----- | ---- | ------- | ----------- |
+| `just-target` | string | `tests` | `justfile` recipe to run as verification before packaging, for example `test` or `tests`. |
+| `extra-mise-tools` | string | `""` | Extra tool names to install through mise, for example `golangci-lint`. Names only; versions come from the mise config. |
+| `token-source` | string | `app` | `app` uses `github.token` to upload assets. `octo-sts` mints a keyless release token instead. |
+| `sts-scope` | string | repository owner | octo-sts scope whose policies are consulted. `octo-sts` only. |
+| `sts-release-identity` | string | `release-<repo>` | octo-sts identity for the release token. `octo-sts` only. |
+
+Tool versions come from the consumer's `mise.toml` or `.mise.toml`. `just` must be declared there; Go, Bun, and Node are configured automatically when declared.
+
+### Tokens
+
+| Token | `app` | `octo-sts` | Used for |
+| ----- | ----- | ---------- | -------- |
+| Release token (`GH_TOKEN` for `gh release upload`) | `github.token` | `release-<repo>` identity | Uploading source archives and `checksums.txt` to the draft |
+| Publish token | `github.token` | `github.token` | Taking the release out of draft |
+
+No GitHub App secrets are needed on either token source because the workflow writes only to the calling repository.
+
+### Source archives
+
+The workflow generates `<REPO>-<VERSION>.tar.gz` and `<REPO>-<VERSION>.zip` locally using `git archive` against `refs/tags/<TAG>`. It then writes `checksums.txt` in `dist/` and uploads all three files to the draft release with `--clobber`.
+
+GitHub's automatic `Source code (tar.gz)` and `Source code (zip)` links serve `/archive/refs/tags/<TAG>.*` dynamically rather than as uploaded release assets:
+
+- **Determinism:** Dynamic `/archive/refs/tags/` responses are not guaranteed byte-for-byte identical across requests over time, whereas `git archive` against a tag commit produces reproducible bytes and checksums.
+- **Provenance and immutability:** GitHub's dynamic source links sit outside the release's uploaded asset list, while `actions/attest` and `gh release verify-asset` operate on uploaded assets locked by immutable releases. Uploading the `git archive` bundles and `checksums.txt` before publishing locks them under immutable releases and makes both `gh attestation verify` and `gh release verify-asset` succeed.
+
+### Steps
+
+1. Check out the tag with full history.
+2. Validate `token-source`, `just-target`, and confirm a draft release exists for the tag.
+3. Install `just` and any `extra-mise-tools` with [`setup-release-toolchain`](../../.github/actions/setup-release-toolchain/). Go, Bun, and Node are set up from their mise versions when declared.
+4. Run `just <just-target>`.
+5. **octo-sts only.** Mint the `release-<repo>` token.
+6. Package `<REPO>-<VERSION>.tar.gz` and `<REPO>-<VERSION>.zip` from `refs/tags/<TAG>`, write `dist/checksums.txt`, and upload all three files to the draft release.
+7. Attest every archive listed in `dist/checksums.txt` with [`attest-artifacts`](../../.github/actions/attest-artifacts/).
+8. Publish the release. A tag containing `-` is published as a prerelease; any other tag is marked latest.
 
 ## `conventional-pr-title.yml`
 

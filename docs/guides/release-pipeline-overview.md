@@ -2,7 +2,14 @@
 
 The shared release pipeline turns Conventional Commits on a repository's default branch into a published, attested release. A consuming repository adds two short caller workflows and its own release configuration. The build, attestation, and publishing logic lives in this repository.
 
-This page explains how the pipeline works. To connect a repository, follow [Adopting the release pipeline](adopting-the-release-pipeline.md).
+This page explains how the pipeline works. To connect a CLI tool, binary, container image, or npm package built with GoReleaser, follow [Releasing tools with GoReleaser](releasing-with-goreleaser.md). To connect a source-distributed library without binaries, follow [Releasing source libraries](releasing-source-libraries.md).
+
+## Choosing a release workflow
+
+| Project type | Reusable workflow | Build and packaging | Guide |
+| ------------ | ----------------- | ------------------- | ----- |
+| CLI tools, binaries, container images, npm packages | `goreleaser-release.yml` | Builds artifacts with GoReleaser; optionally publishes `install.sh`, Homebrew, Nix, npm, and container images | [Releasing tools with GoReleaser](releasing-with-goreleaser.md) |
+| Source-distributed libraries (such as Go modules) | `library-release.yml` | Runs `just` tests; packages and attests deterministic `git archive` source bundles and `checksums.txt` | [Releasing source libraries](releasing-source-libraries.md) |
 
 ## Guarantees
 
@@ -14,7 +21,7 @@ This page explains how the pipeline works. To connect a repository, follow [Adop
 
 ## End to end
 
-A release passes through two workflows. `release-please.yml` decides the version and creates the draft release. `goreleaser-release.yml` fills that draft, attests it, and publishes it.
+A release passes through two workflows. `release-please.yml` decides the version and creates the draft release. For CLI tools, container images, and npm packages, `goreleaser-release.yml` fills that draft, attests every artifact, and publishes it. For source-distributed libraries, [`library-release.yml`](../reference/reusable-workflows.md#library-releaseyml) runs `just` tests, uploads deterministic `git archive` bundles and `checksums.txt`, attests them, and publishes the release. The diagram below shows the full `goreleaser-release.yml` flow.
 
 ```mermaid
 flowchart LR
@@ -161,7 +168,7 @@ stateDiagram-v2
 
 Each workflow needs installation tokens with write access. A repository chooses where they come from with the `token-source` input, and both callers must use the same value.
 
-`app` is the chinmina standard. A release GitHub App is installed on the consuming repository and the package repositories, and its credentials are stored as secrets in the `automation` and `release` environments. `octo-sts` is the keyless alternative for owners that run [octo-sts](https://github.com/octo-sts/app): tokens are exchanged for the job's OIDC token, against trust policies the owner defines for each identity.
+`app` is the chinmina standard. A release GitHub App is installed on the consuming repository (and package repositories when used), and its credentials are stored as secrets in `automation`, plus `release` when using `goreleaser-release.yml` with Homebrew or Nix. `octo-sts` is the keyless alternative for owners that run [octo-sts](https://github.com/octo-sts/app): tokens are exchanged for the job's OIDC token, against trust policies the owner defines for each identity.
 
 ```mermaid
 flowchart LR

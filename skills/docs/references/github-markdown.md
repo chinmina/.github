@@ -18,9 +18,9 @@ Start each page with a single `#` heading in sentence case, followed by one or t
 
 **Title formatting:** Use sentence case (capitalise only the first word and proper nouns), not title case.
 
-**Good:** `# Adopting the release pipeline`
+**Good:** `# Releasing tools with GoReleaser`
 
-**Bad:** `# Adopting The Release Pipeline`
+**Bad:** `# Releasing Tools With GoReleaser`
 
 ## Alerts (Callouts)
 

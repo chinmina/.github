@@ -1,8 +1,8 @@
-# Adopting the release pipeline
+# Releasing tools with GoReleaser
 
-This guide connects a Go command-line tool to the shared release pipeline. When you finish, merging a Release PR publishes an attested GitHub Release, an `install.sh`, a Homebrew cask, and a Nix recipe.
+This guide connects a Go or Bun command-line tool to the shared release pipeline using [`goreleaser-release.yml`](../reference/reusable-workflows.md#goreleaser-releaseyml). When you finish, merging a Release PR builds binaries with GoReleaser and publishes an attested GitHub Release, an `install.sh`, a Homebrew cask, and a Nix recipe.
 
-Read the [release pipeline overview](release-pipeline-overview.md) first if the pipeline is new to you. The [shed worked example](../reference/shed/) contains every file this guide creates, filled in for one repository.
+Read the [release pipeline overview](release-pipeline-overview.md) first if the pipeline is new to you. For source-distributed libraries that ship no binaries, follow [Releasing source libraries](releasing-source-libraries.md) instead. The [shed worked example](../reference/shed/) contains every file this guide creates, filled in for one repository.
 
 ## Before you start
 
