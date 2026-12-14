@@ -1,0 +1,200 @@
+# Reusable library release workflow.
+#
+# Serves source-distributed libraries (such as pure Go libraries) that release
+# via Git tags rather than compiled binaries or GoReleaser. Triggered by the
+# consumer on `push` of a `v*` tag (created by release-please with `"draft": true`
+# and `"force-tag-creation": true`). Runs the test -> package -> attest ->
+# publish gate:
+#   1. Confirm the draft release exists for the tag.
+#   2. Set up `just` (plus any `extra-mise-tools`) and Go/Bun/Node from the
+#      consumer's mise configuration, then run `just <just-target>` as the
+#      verification stand-in for a build.
+#   3. Produce deterministic `git archive` source bundles (`.tar.gz` and `.zip`)
+#      from `refs/tags/$TAG`, generate `dist/checksums.txt`, and upload all
+#      three assets to the draft release.
+#   4. Attest each checksummed source archive keylessly via OIDC.
+#   5. Publish the release by flipping it out of draft last, so nothing is
+#      downloadable before its provenance exists and immutable releases lock only
+#      after all assets and attestations are in place.
+#
+# Deterministic `git archive` assets vs GitHub's `/archive/refs/tags/$TAG.*`:
+# GitHub's automatic `Source code` links are dynamic endpoints, not uploaded
+# release assets. They are not guaranteed byte-for-byte deterministic across
+# requests, are not locked by Immutable Releases, and are not covered by
+# `gh release verify-asset`. Generating deterministic `git archive` bundles and
+# uploading them alongside `checksums.txt` turns them into immutable,
+# checksummed release assets verifiable with both `gh attestation verify` and
+# `gh release verify-asset`.
+#
+# Consumers call this at @verified-actions. Neither `app` nor `octo-sts` needs
+# any `secrets:` map: libraries here publish no Homebrew/Nix/npm/Docker
+# artifacts, so `app` uses `github.token` and `octo-sts` mints only the repo
+# release token.
+
+name: Library release
+
+on:
+  workflow_call:
+    inputs:
+      just-target:
+        description: >-
+          Recipe in the consumer's justfile to run as verification before
+          packaging (e.g. "tests" or "test").
+        required: false
+        type: string
+        default: tests
+      extra-mise-tools:
+        description: >-
+          Additional whitespace-separated tool NAMES (e.g. "golangci-lint") to
+          install via mise for the release job, appended to the built-in `just`
+          requirement. Names only: versions come from the consumer's mise
+          config, which is the sole version authority.
+        required: false
+        type: string
+        default: ""
+      token-source:
+        description: >-
+          Write-token source for uploading release assets. "app" (default) uses
+          github.token for the release. "octo-sts" mints a keyless OIDC token
+          against the centralised org trust policies instead.
+        required: false
+        type: string
+        default: app
+      sts-scope:
+        description: >-
+          octo-sts scope (org or org/repo) whose central trust policies are
+          consulted. octo-sts only; defaults to the repository owner.
+        required: false
+        type: string
+        default: ""
+      sts-release-identity:
+        description: >-
+          octo-sts identity for the repo release token (contents:write).
+          octo-sts only; defaults to "release-<repo>".
+        required: false
+        type: string
+        default: ""
+
+# No workflow-level GITHUB_TOKEN scope: the release job declares exactly the
+# scopes it needs.
+permissions: {}
+
+jobs:
+  release:
+    name: Test, attest & publish
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # upload source archives and publish the release
+      id-token: write # keyless attestation OIDC and octo-sts token exchange
+      attestations: write # record build provenance attestations
+    env:
+      TAG: ${{ github.ref_name }}
+    # Strict bash for every run step (GHA's `bash` keyword gives -e + pipefail
+    # but not -u; this is that same definition plus nounset), defined once.
+    defaults:
+      run:
+        shell: bash --noprofile --norc -euo pipefail {0}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # full history + tags for git archive and tests
+          persist-credentials: false # gh uses token env, not git creds
+
+      # Fail fast on misconfiguration or a missing/already-published release
+      # before spending runner time on toolchain setup and tests.
+      - name: Validate release inputs and draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TOKEN_SOURCE: ${{ inputs.token-source }}
+          JUST_TARGET: ${{ inputs.just-target }}
+        run: |
+          if [[ "$TOKEN_SOURCE" != "app" && "$TOKEN_SOURCE" != "octo-sts" ]]; then
+            echo "::error::Invalid token-source '${TOKEN_SOURCE}'. Must be 'app' or 'octo-sts'."
+            exit 1
+          fi
+          if [[ -z "$JUST_TARGET" ]]; then
+            echo "::error::just-target must not be empty."
+            exit 1
+          fi
+          if ! is_draft="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"; then
+            echo "::error::No release found for tag ${TAG}. Releases must be created as drafts by release-please before this workflow runs."
+            exit 1
+          fi
+          if [[ "$is_draft" != "true" ]]; then
+            echo "::error::Release ${TAG} is already published (not a draft). Assets cannot be uploaded or attested after publication."
+            exit 1
+          fi
+          echo "Confirmed draft release exists for ${TAG}."
+
+      # Install `just` (plus any extra-mise-tools) through mise in one cached
+      # pass, and set up Go, Bun, and Node from their mise versions when declared.
+      - name: Set up release toolchain
+        uses: chinmina/.github/.github/actions/setup-release-toolchain@verified-actions
+        with:
+          mise-tools: just ${{ inputs.extra-mise-tools }}
+
+      - name: Run tests
+        env:
+          JUST_TARGET: ${{ inputs.just-target }}
+        run: just "$JUST_TARGET"
+
+      # octo-sts path: mint a contents:write token for THIS repo's release
+      # (subject is env-qualified to `release`; the central policy pins the v*
+      # tag ref). The app path uses github.token, so this is skipped there.
+      - name: Mint release token (octo-sts)
+        id: release-token
+        if: ${{ inputs.token-source == 'octo-sts' }}
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05 # v1.1.1
+        with:
+          scope: ${{ inputs.sts-scope != '' && inputs.sts-scope || github.repository_owner }}
+          identity: ${{ inputs.sts-release-identity != '' && inputs.sts-release-identity || format('release-{0}', github.event.repository.name) }}
+
+      # Generate deterministic source bundles from the tagged commit so the
+      # uploaded archives, checksums.txt, and attestations remain identical on
+      # re-runs and lock cleanly under Immutable Releases.
+      - name: Package and upload source archives
+        env:
+          GH_TOKEN: ${{ inputs.token-source == 'octo-sts' && steps.release-token.outputs.token || github.token }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          version="${TAG#v}"
+          base="${REPO_NAME}-${version}"
+          tarball="${base}.tar.gz"
+          zipball="${base}.zip"
+
+          rm -rf dist
+          mkdir -p dist
+
+          git archive --format=tar.gz --prefix="${base}/" -o "dist/${tarball}" "refs/tags/${TAG}"
+          git archive --format=zip --prefix="${base}/" -o "dist/${zipball}" "refs/tags/${TAG}"
+
+          (
+            cd dist
+            sha256sum "${tarball}" "${zipball}" >checksums.txt
+          )
+
+          cat dist/checksums.txt
+          gh release upload "$TAG" "dist/${tarball}" "dist/${zipball}" "dist/checksums.txt" --clobber
+
+      # Attest each source archive listed in dist/checksums.txt BEFORE
+      # publishing the draft release.
+      - name: Attest artifacts
+        uses: chinmina/.github/.github/actions/attest-artifacts@verified-actions
+        with:
+          checksums-file: dist/checksums.txt
+
+      # Flip out of draft LAST. A semver pre-release tag (v1.2.3-rc.1) is
+      # marked prerelease; otherwise latest.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$TAG" == *-* ]]; then
+            echo "Pre-release tag ${TAG}: publishing as prerelease"
+            gh release edit "$TAG" --draft=false --prerelease
+          else
+            echo "Release tag ${TAG}: publishing as latest"
+            gh release edit "$TAG" --draft=false --latest
+          fi

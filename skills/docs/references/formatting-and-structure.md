@@ -203,7 +203,7 @@ Use inline code for:
 Use document-relative paths that include the `.md` extension. GitHub resolves these in the web view, and editors and agents can open them directly.
 
 ```markdown
-[Adopting the release pipeline](../guides/adopting-the-release-pipeline.md)
+[Releasing tools with GoReleaser](../guides/releasing-with-goreleaser.md)
 [Reusable workflows](../reference/reusable-workflows.md)
 ```
 

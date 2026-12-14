@@ -7,7 +7,7 @@ Configuration a consuming repository must provide for the shared release pipelin
 | File | Trigger | Calls | Calling job permissions |
 | ---- | ------- | ----- | ----------------------- |
 | `.github/workflows/release-please.yml` | `push` to the default branch | `release-please.yml` | `contents: read`, `id-token: write` |
-| `.github/workflows/release.yml` | `push` of tags matching `v*` | `goreleaser-release.yml` | `contents: write`, `id-token: write`, `attestations: write` |
+| `.github/workflows/release.yml` | `push` of tags matching `v*` | `goreleaser-release.yml` or `library-release.yml` | `contents: write`, `id-token: write`, `attestations: write` |
 | `.github/workflows/pr-title.yml` | `pull_request` | `conventional-pr-title.yml` | `pull-requests: read` |
 
 The tag caller must be named `release.yml`. npm trusted publishing matches the caller's workflow filename, so the name is fixed even for repositories that do not publish to npm yet.
@@ -19,7 +19,7 @@ A caller passes each secret by name in a `secrets:` map. `secrets: inherit` pass
 | Environment | Used by | Deployment policy |
 | ----------- | ------- | ----------------- |
 | `automation` | `release-please.yml` | The default branch (`type=branch`) |
-| `release` | `goreleaser-release.yml` | Tags matching `v*` (`type=tag`) |
+| `release` | `goreleaser-release.yml`, `library-release.yml` | Tags matching `v*` (`type=tag`) |
 
 GitHub creates a missing environment on first use, with no protection rules. Each consumer creates both environments with their deployment policies before the first run.
 
@@ -35,7 +35,7 @@ The pipeline is compatible with [immutable releases](https://docs.github.com/en/
 
 | Stage | Effect of immutability |
 | ----- | ---------------------- |
-| Draft | None. goreleaser fills the draft, replaces assets on a re-run, and `install.sh` is uploaded with `--clobber`. |
+| Draft | None. The release workflow fills the draft and replaces assets on a re-run (`replace_existing_artifacts: true` for goreleaser, `--clobber` for `install.sh` and source archives). |
 | Publish | The final step publishes the draft, which locks it. Every asset is uploaded and attested by then. |
 | Published | Assets cannot be uploaded, replaced, or deleted, and the tag cannot be moved or deleted. Notes, title, and the pre-release and latest flags stay editable. GitHub records a release attestation, checked with `gh release verify` (GitHub CLI 2.81.0 or later). |
 
@@ -56,7 +56,7 @@ The pipeline is compatible with [immutable releases](https://docs.github.com/en/
 | Key | Value |
 | --- | ----- |
 | `$schema` | `https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json` |
-| `release-type` | `simple` when the version is stamped at build time, for example by goreleaser `ldflags` |
+| `release-type` | `simple` when the version is stamped at build time (for example by goreleaser `ldflags`), or `go` / `simple` for Go libraries |
 | `pull-request-header` | `"Automated release prepared by Release Please. Changes since the previous release are listed below.\n"` |
 | `pull-request-footer` | `"Generated from Conventional Commits since the previous release."` |
 | `packages["."].initial-version` | Version of the first release, for example `0.1.0` |
@@ -140,11 +140,12 @@ No stable goreleaser release emits `postflight_steps` yet. [goreleaser#6873][gor
 
 ## mise.toml
 
-mise is the version authority for the release toolchain. The kit reads `mise.toml` and does not use `.tool-versions`.
+mise is the version authority for the release toolchain. The kit reads `mise.toml` (or `.mise.toml`) and does not use `.tool-versions`.
 
 | Tool | Required when | Notes |
 | ---- | ------------- | ----- |
-| `goreleaser` | always | |
+| `goreleaser` | `goreleaser-release.yml` | |
+| `just` | `library-release.yml` | |
 | `go` | Go projects | Set up with `actions/setup-go` |
 | `bun` | the build uses Bun | Set up with `oven-sh/setup-bun` |
 | `binstaller` | binstaller on | Needs the alias below |

@@ -34,7 +34,10 @@ Symptoms, causes, and fixes for the shared release pipeline, grouped by the stag
 | `release.yml` fails at *Validate docker login inputs* | Docker login is on by default and `DOCKERHUB_USER` is not set | Set `disable-docker-login: true`, or define `DOCKERHUB_USER` and `DOCKERHUB_TOKEN` in `release`. |
 | `release.yml` fails at *Validate npm inputs* | npm is on by default, and `npm-package-name`, the main package directory, or `node` in `mise.toml` is missing | Set `disable-npm: true`, or complete the [npm setup](../guides/publishing-to-npm.md). |
 | `release.yml` fails: config `must set release.draft: true and release.use_existing_draft: true` | The goreleaser config is missing one of the keys | Add both. See [Required release keys](repository-configuration.md#required-release-keys). |
-| `setup-release-toolchain` fails: tool not declared | A required tool is missing from `mise.toml` | Declare it. `binstaller` needs the alias. See [mise.toml](repository-configuration.md#misetoml). |
+| `setup-release-toolchain` fails: tool not declared | A required tool is missing from `mise.toml` | Declare it in `mise.toml` or `.mise.toml`. `binstaller` needs the alias. See [mise.toml](repository-configuration.md#misetoml). |
+| `library-release.yml` fails: `Justfile does not contain recipe` | `justfile` lacks the `tests` recipe, or uses a different name | Add the recipe or pass `just-target` in `.github/workflows/release.yml`. |
+| `library-release.yml` fails: `No release found for tag` | The tag was pushed without a release-please draft release | Release through `release-please.yml` with `"draft": true` and `"force-tag-creation": true`. |
+| `library-release.yml` fails: `Release ... is already published` | The release is no longer a draft | Published assets cannot be re-attested or overwritten. Release a new patch version. |
 | goreleaser nix pipe fails: `nix-hash` not found | `disable-nix: true` with a `nix:` block in the goreleaser config | Remove `disable-nix: true`, or remove the `nix:` block. |
 | `binst init` fails: `failed to load goreleaser config` | `homebrew_casks[].binaries` is set | Remove `binaries`. goreleaser defaults to the build's binary. |
 | `binst init` fails: `field main_program not found in type config.Nix` | `main_program` or `formatter` is set in the `nix:` block | Remove both. |

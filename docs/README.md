@@ -8,8 +8,9 @@ Pages are written for people and for coding agents. Guides are ordered steps wit
 
 | Guide | Covers |
 | ----- | ------ |
-| [Release pipeline overview](guides/release-pipeline-overview.md) | How a release moves from commit to publication, token sources, and channels |
-| [Adopting the release pipeline](guides/adopting-the-release-pipeline.md) | Connecting a Go CLI to the pipeline, through to its first release |
+| [Release pipeline overview](guides/release-pipeline-overview.md) | How a release moves from commit to publication, token sources, and workflows |
+| [Releasing tools with GoReleaser](guides/releasing-with-goreleaser.md) | Connecting a Go or Bun CLI tool (binaries, `install.sh`, Homebrew, Nix) via `goreleaser-release.yml` |
+| [Releasing source libraries](guides/releasing-source-libraries.md) | Connecting a source-distributed library with no binary build (`just` tests, attested source archives) via `library-release.yml` |
 | [Setting up package repositories](guides/setting-up-package-repositories.md) | Creating the owner's `homebrew-tap` and `nixpkgs` repositories |
 | [Publishing to npm](guides/publishing-to-npm.md) | Adding the npm channel with trusted publishing |
 | [Publishing container images](guides/publishing-container-images.md) | Adding a signed container image built by goreleaser |

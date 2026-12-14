@@ -1,13 +1,13 @@
 name: Attest artifacts
 description: >-
-  Generate keyless build-provenance attestations for a goreleaser checksums file
+  Generate keyless build-provenance attestations for a shasum checksums file
   (each artifact listed in the file becomes an individually attested subject) and,
   optionally, an additional file such as install.sh.
 
 inputs:
   checksums-file:
     description: >-
-      Path to the goreleaser checksums file, in shasum format. Each file listed
+      Path to the checksums file, in shasum format. Each file listed
       is registered as its own attestation subject, so `gh attestation verify
       <archive>` succeeds against the individual archives.
     required: false
@@ -28,7 +28,7 @@ runs:
         CHECKSUMS_FILE: ${{ inputs.checksums-file }}
       run: |
         if [[ ! -s "$CHECKSUMS_FILE" ]]; then
-          echo "::error title=attest-artifacts::Checksums file '${CHECKSUMS_FILE}' is missing or empty. Run goreleaser before attesting." >&2
+          echo "::error title=attest-artifacts::Checksums file '${CHECKSUMS_FILE}' is missing or empty. Run the build or packaging step before attesting." >&2
           exit 1
         fi
 

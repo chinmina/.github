@@ -5,9 +5,9 @@ The reusable workflows are built from composite actions in [`.github/actions/`](
 | Action | Called by | Purpose |
 | ------ | --------- | ------- |
 | [`validate-release-please-config`](../../.github/actions/validate-release-please-config/) | `release-please.yml` | Validates `release-please-config.json` against release-please's schema, rejecting unknown keys, and requires `draft` and `force-tag-creation`. |
-| [`setup-release-toolchain`](../../.github/actions/setup-release-toolchain/) | `goreleaser-release.yml` | Installs the requested CLIs through mise in one cached pass, and sets up Go, Bun, and Node from their mise versions when declared. |
+| [`setup-release-toolchain`](../../.github/actions/setup-release-toolchain/) | `goreleaser-release.yml`, `library-release.yml` | Installs the requested CLIs through mise in one cached pass, and sets up Go, Bun, and Node from their mise versions when declared. |
 | [`binstaller-install-script`](../../.github/actions/binstaller-install-script/) | `goreleaser-release.yml` | Generates `install.sh` from the binstaller spec with the release's checksums embedded, and uploads it to the release. |
-| [`attest-artifacts`](../../.github/actions/attest-artifacts/) | `goreleaser-release.yml` | Attests every file listed in `dist/checksums.txt`, and optionally `install.sh`, with keyless build provenance. |
+| [`attest-artifacts`](../../.github/actions/attest-artifacts/) | `goreleaser-release.yml`, `library-release.yml` | Attests every file listed in `dist/checksums.txt`, and optionally `install.sh`, with keyless build provenance. |
 | [`npm-publish`](../../.github/actions/npm-publish/) | `goreleaser-release.yml` | Publishes one npm package per archive in `dist/artifacts.json`, plus a main package with a hosted launcher, using trusted publishing. |
 
 ## Quality checks

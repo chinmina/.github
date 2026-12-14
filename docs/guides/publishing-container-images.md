@@ -4,7 +4,7 @@ This guide adds a container image to a repository that already uses the shared r
 
 ## Before you start
 
-- The repository releases through the pipeline. See [Adopting the release pipeline](adopting-the-release-pipeline.md).
+- The repository releases through `goreleaser-release.yml`. See [Releasing tools with GoReleaser](releasing-with-goreleaser.md).
 - A Docker Hub account or organisation that owns the image repository, and an access token with write access to it.
 
 | Placeholder | Meaning | Example |

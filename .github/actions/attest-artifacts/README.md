@@ -1,6 +1,6 @@
 # `attest-artifacts`
 
-Generate keyless build-provenance attestations for a goreleaser checksums file
+Generate keyless build-provenance attestations for a shasum checksums file
 and, optionally, an extra file such as `install.sh` — reqs **R28/R29/R30**.
 
 The checksums file is passed to `actions/attest` via `subject-checksums`, so
@@ -12,7 +12,7 @@ against the individual release archives (not just the checksums file).
 
 | Input                | Required | Default              | Description |
 |----------------------|----------|----------------------|-------------|
-| `checksums-file`     | no       | `dist/checksums.txt` | Goreleaser checksums file (shasum format). Each listed file is attested. |
+| `checksums-file`     | no       | `dist/checksums.txt` | Checksums file (shasum format). Each listed file is attested. |
 | `extra-subject-path` | no       | `""`                 | Optional additional file to attest as its own subject (e.g. `install.sh`). |
 
 ## Outputs

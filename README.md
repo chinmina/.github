@@ -2,7 +2,7 @@
 
 The `.github` repository for the [chinmina](https://github.com/chinmina) organisation. It holds shared automation that other chinmina repositories, and other owners, consume:
 
-- **A release pipeline** of reusable GitHub Actions workflows that build, attest, and publish Go and Bun tools.
+- **A release pipeline** of reusable GitHub Actions workflows that test, build, attest, and publish Go and Bun tools and Go libraries.
 - **A shared Renovate config** that consuming repositories extend.
 - **Agent skills** for onboarding repositories and writing documentation.
 - **The organisation profile** shown on [github.com/chinmina](https://github.com/chinmina).
@@ -35,8 +35,9 @@ jobs:
 
 | Start here | For |
 | ---------- | --- |
-| [Release pipeline overview](docs/guides/release-pipeline-overview.md) | How the pipeline works, with diagrams |
-| [Adopting the release pipeline](docs/guides/adopting-the-release-pipeline.md) | Connecting a Go CLI, step by step |
+| [Release pipeline overview](docs/guides/release-pipeline-overview.md) | How the pipeline works, with diagrams and workflow selection |
+| [Releasing tools with GoReleaser](docs/guides/releasing-with-goreleaser.md) | CLI tools, binaries, containers, and npm packages via `goreleaser-release.yml` |
+| [Releasing source libraries](docs/guides/releasing-source-libraries.md) | Libraries without binaries (`just` tests, attested source archives) via `library-release.yml` |
 | [shed worked example](docs/reference/shed/) | Every file for one CLI tool, filled in |
 
 ## Renovate
