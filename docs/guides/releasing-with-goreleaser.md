@@ -205,7 +205,7 @@ mise is the version authority for the tools the repository and the release job u
 # mise.toml
 [tools]
 go = "1.27.5"
-goreleaser = "2.20.5"
+goreleaser = "2.20.6"
 
 # binstaller has no mise registry short name. The alias makes it surface under
 # the key `binstaller` (which setup-release-toolchain checks for), and
