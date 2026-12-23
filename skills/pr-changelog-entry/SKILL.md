@@ -53,7 +53,9 @@ END_COMMIT_OVERRIDE
 
 **Title.** The first line is a conventional commit title. It decides the
 version bump in place of the PR title, so use the same type, scope and `!` as
-the PR title. Leave out the PR number: it is added for you.
+the PR title. Leave out this PR's number: it is added for you. Include a number
+only to refer to a different PR or issue on purpose, such as
+`fix: restore the retry limit removed in #80`. This PR's number is still added.
 
 **Body.** Leave a blank line after the title. Write for someone reading release
 notes: the effect on them first, then the reason. Leave out how the code
