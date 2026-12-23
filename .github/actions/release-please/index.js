@@ -1,4 +1,4 @@
-// Input and output handling follows googleapis/release-please-action v5.0.2 (Copyright Google LLC, Apache-2.0).
+// Input and output handling follows googleapis/release-please-action v5.0.4 (Copyright Google LLC, Apache-2.0).
 'use strict';
 
 const {execSync} = require('node:child_process');

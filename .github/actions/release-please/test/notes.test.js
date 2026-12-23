@@ -183,6 +183,10 @@ for (const trailers of [
   });
 }
 
+test('prints a body line that starts with a nested call', async () => {
+  assert.equal(await sectionsOf('fix: a\n\nfoo(bar(baz)) no longer throws.'), fixWith('  foo(bar(baz)) no longer throws.'));
+});
+
 test('prints nothing for a body that is only trailers', async () => {
   assert.equal(await sectionsOf('fix: a\n\nCo-Authored-By: A <a@example.com>'), `### Bug Fixes\n\n* a ${link()}`);
 });

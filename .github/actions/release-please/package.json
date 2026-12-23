@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@actions/core": "1.11.1",
-    "release-please": "17.6.1"
+    "release-please": "17.13.1"
   },
   "devDependencies": {
     "js-yaml": "4.3.3"

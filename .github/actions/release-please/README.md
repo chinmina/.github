@@ -45,7 +45,7 @@ The runner needs `npm` on its `PATH` and access to the npm registry. GitHub-host
 
 Bodies are not printed with `"changelog-type": "github"`, or for the `ruby-yoshi` release type, which rewrites commit headers.
 
-release-please drops a commit it cannot parse, with only a debug message. In the version pinned here, a body line that starts with nested parentheses, such as `foo(bar(baz))`, has that effect. Check the release PR for the entry.
+release-please drops a commit it cannot parse, with only a debug message. Check the release PR for the entry.
 
 ## How it works
 
