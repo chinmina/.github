@@ -16,7 +16,8 @@ releasePlease.registerChangelogNotes('default', options => new BodyChangelogNote
 
 const ZWSP = '\u200b';
 const REPO = 'https://github.com/acme/widget';
-const link = (n = 1) => `([${String(n).repeat(7)}](${REPO}/commit/${String(n).repeat(40)}))`;
+const pull = (n = 1) => `([#${n}](${REPO}/issues/${n}))`;
+const link = (n = 1) => `${pull(n)} ([${String(n).repeat(7)}](${REPO}/commit/${String(n).repeat(40)}))`;
 
 function commit(override, n = 1) {
   const body = `Description.\n\nBEGIN_COMMIT_OVERRIDE\n${override}\nEND_COMMIT_OVERRIDE\n\nfooter`;
@@ -70,11 +71,11 @@ test('reads an override collapsed inside <details> in the PR description', async
   assert.equal(await sections([raw]), fixWith('  Why.'));
 });
 
-test('leaves the notes of commits without bodies exactly as release-please builds them', async () => {
+test('matches release-please exactly for commits with a PR number and no body', async () => {
   const raw = [
     {...commit(''), pullRequest: undefined, message: 'fix: b (#7)\n\nNot in an override.'},
-    commit('feat(ui)!: c', 2),
-    commit('fix: a\n\nRefs: #12', 3),
+    commit('feat(ui)!: c (#2)', 2),
+    commit('fix: a (#3)\n\nRefs: #12', 3),
   ];
   const ours = (await releaseBody(raw)).toString();
   const {DefaultChangelogNotes} = require('release-please/build/src/changelog-notes/default');
@@ -94,6 +95,25 @@ test('spaces entries and sections evenly around bodies', async () => {
     await sections([commit('fix: a\n\nBody.', 1), commit('perf: d', 4)]),
     `### Bug Fixes\n\n* a ${link(1)}\n\n  Body.\n\n\n### Performance Improvements\n\n* d ${link(4)}`
   );
+});
+
+test('adds the PR number to a title without it, and to a breaking change note taken from the title', async () => {
+  assert.equal(
+    await sections([commit('fix!: follow up #12 and acme/other#1', 1)]),
+    `### ⚠ BREAKING CHANGES\n\n* follow up #12 and acme/other#1 ${pull()}\n\n### Bug Fixes\n\n` +
+      `* follow up [#12](${REPO}/issues/12) and acme/other[#1](${REPO}/issues/1) ${link()}`
+  );
+});
+
+test('does not repeat a PR number that the title has', async () => {
+  for (const title of ['fix: a (#1)', 'fix: a, see #1']) {
+    assert.equal((await sectionsOf(title)).match(/issues\/1\)/g).length, 1);
+  }
+});
+
+test('adds no number to a commit without a pull request', async () => {
+  const raw = {...commit(''), pullRequest: undefined, message: 'fix: a'};
+  assert.doesNotMatch(await sections([raw]), /\(\[#|issues/);
 });
 
 test('gives each commit of one override its own body', async () => {
@@ -164,7 +184,7 @@ test('keeps body lines that look like headers but are not commits to release-ple
 test('ends a body at a footer that release-please turns into an entry', async () => {
   assert.equal(
     await sectionsOf('fix: a\n\nBody.\n\nperf!: b'),
-    `### ⚠ BREAKING CHANGES\n\n* b\n\n### Bug Fixes\n\n* a ${link()}\n\n  Body.\n\n\n` +
+    `### ⚠ BREAKING CHANGES\n\n* b ${pull()}\n\n### Bug Fixes\n\n* a ${link()}\n\n  Body.\n\n\n` +
       `### Performance Improvements\n\n* b ${link()}`
   );
 });

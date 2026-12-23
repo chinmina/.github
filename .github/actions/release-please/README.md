@@ -1,6 +1,11 @@
 # release-please
 
-[`googleapis/release-please-action`](https://github.com/googleapis/release-please-action), with one difference: the body of a commit written in a pull request's `BEGIN_COMMIT_OVERRIDE` block is printed beneath its changelog entry.
+[`googleapis/release-please-action`](https://github.com/googleapis/release-please-action), with two differences:
+
+- The body of a commit written in a pull request's `BEGIN_COMMIT_OVERRIDE` block is printed beneath its changelog entry.
+- An entry whose title does not mention its pull request gets the number added. GitHub puts it in squash commit titles, and an override replaces those.
+
+The [`pr-changelog-entry`](../../../skills/pr-changelog-entry/SKILL.md) skill covers writing an override.
 
 ```text
 BEGIN_COMMIT_OVERRIDE
@@ -15,7 +20,7 @@ END_COMMIT_OVERRIDE
 ```markdown
 ### Bug Fixes
 
-* rename X to Y ([abcdef1](…))
+* rename X to Y ([#93](…)) ([abcdef1](…))
 
   X clashed with the built-in of the same name.
 

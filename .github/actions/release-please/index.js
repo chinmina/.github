@@ -159,6 +159,17 @@ function commitBodies(commits, types, parseCommits) {
   });
 }
 
+function withPullRequestNumber(commit) {
+  const number = commit.pullRequest?.number;
+  const {bareMessage} = commit;
+  if (!number || new RegExp(`(?<![\\w/])#${number}(?!\\d)`).test(bareMessage)) return commit;
+
+  const numbered = `${bareMessage} (#${number})`;
+  // The note for a `!` commit is its title, so it gets the number too.
+  const notes = commit.notes.map(note => (note.text === bareMessage ? {...note, text: numbered} : note));
+  return {...commit, bareMessage: numbered, notes};
+}
+
 function withBodyBlock(mainTemplate) {
   const entry = '{{> commit root=@root}}\n';
   if (!mainTemplate.includes(entry)) {
@@ -189,7 +200,8 @@ class BodyChangelogNotes {
     const mainTemplate = withBodyBlock(this.options.mainTemplate ?? (await readUpstreamTemplate()));
     const notes = new DefaultChangelogNotes({...this.options, mainTemplate});
     // DefaultChangelogNotes blanks `body` but passes `message` to the template, as `header`.
-    return notes.buildNotes(commits.map((commit, i) => ({...commit, message: bodies[i]})), context);
+    const entries = commits.map((commit, i) => ({...withPullRequestNumber(commit), message: bodies[i]}));
+    return notes.buildNotes(entries, context);
   }
 }
 

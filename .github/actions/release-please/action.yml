@@ -1,7 +1,8 @@
 name: Release Please with commit bodies
 description: >-
   googleapis/release-please-action, with the body of each commit in a pull
-  request's BEGIN_COMMIT_OVERRIDE block printed beneath its changelog entry.
+  request's BEGIN_COMMIT_OVERRIDE block printed beneath its changelog entry,
+  and the pull request number added to entries without it.
   Inputs, defaults and outputs match the official action.
 
 # As in googleapis/release-please-action v5.0.4.
