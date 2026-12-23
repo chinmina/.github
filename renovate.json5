@@ -91,15 +91,6 @@
       groupName: "Bun",
     },
     {
-      // Majors are not split out: an action major can carry a library minor, and
-      // the release-please action's tests fail unless both move together.
-      description: "Bump release-please-action and the release-please library in our own action together, so both run the same version.",
-      matchPackageNames: ["googleapis/release-please-action", "release-please"],
-      groupName: "release-please",
-      separateMajorMinor: false,
-      separateMultipleMajor: false,
-    },
-    {
       description: "The release-please action runs on the runner's node24.",
       matchDepNames: ["node"],
       matchFileNames: [".github/actions/release-please/package.json"],

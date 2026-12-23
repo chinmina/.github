@@ -9,7 +9,7 @@
 # The consumer's release-please config must set "draft": true (the wrapper
 # publishes only after attestation) and "force-tag-creation": true (GitHub
 # doesn't tag a draft, and release-please needs the tag to find this release
-# when it builds the next Release PR). release-please-action has no input for
+# when it builds the next Release PR). The release-please action has no input for
 # either, so validate-release-please-config checks the config before
 # release-please runs.
 #
@@ -152,9 +152,7 @@ jobs:
       # R6: if neither mint step produced a token, fail before release-please.
       - name: Release Please
         id: release
-        # validate-release-please-config checks configs against the schema of
-        # the release-please this bundles, so moving this pin moves the schema.
-        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        uses: chinmina/.github/.github/actions/release-please@verified-actions
         with:
           # The token is selected inline (never re-emitted to an output) so it
           # stays masked.

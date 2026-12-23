@@ -63,7 +63,7 @@ The pipeline is compatible with [immutable releases](https://docs.github.com/en/
 
 ### Validation
 
-`release-please.yml` validates the config before release-please runs. The check uses release-please's own schema for the version bundled by the pinned release-please-action, tightened so an unknown key fails at every level. release-please ignores unknown keys, so a misspelt setting would otherwise be silently off.
+`release-please.yml` validates the config before release-please runs. The check uses release-please's own schema for the version pinned by the [`release-please`](../../.github/actions/release-please/) action, tightened so an unknown key fails at every level. release-please ignores unknown keys, so a misspelt setting would otherwise be silently off.
 
 ### Manifest
 

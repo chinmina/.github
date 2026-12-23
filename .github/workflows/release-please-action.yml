@@ -1,8 +1,5 @@
 name: Release Please action check
 
-# Also runs when release-please.yml changes, to catch its release-please-action
-# pin moving to a release-please version this action doesn't match.
-
 # No workflow-level GITHUB_TOKEN scope; the single job grants exactly what it needs.
 permissions: {}
 
@@ -10,7 +7,6 @@ on:
   pull_request:
     paths:
       - ".github/actions/release-please/**"
-      - ".github/workflows/release-please.yml"
       - ".github/workflows/release-please-action.yml"
 
 # Only the latest push to a PR needs validating; cancel superseded runs.

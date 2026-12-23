@@ -53,15 +53,9 @@ release-please drops a commit it cannot parse, with only a debug message. Check 
 
 It is a JavaScript action because a composite action can only declare fixed outputs. It has no bundle: `index.js` first runs `npm ci --ignore-scripts` against the committed lockfile, without the job's tokens in the environment. That keeps the dependencies reviewable and lets Renovate update them, at the cost of a registry download on each run.
 
-## Keeping up with the official action
+## Updating release-please
 
-`release-please` is pinned to the version inside the official action that [`release-please.yml`](../../workflows/release-please.yml) pins. Renovate updates the two in one pull request, and [`test/upstream.test.js`](test/upstream.test.js) fails there if the versions or the inputs differ. That happens when the library is released before an official action that bundles it: wait for the action, or set the version it bundles:
-
-```sh
-npm install --save-exact --ignore-scripts release-please@<version>
-```
-
-The version is read from the official bundle, not its lockfile: v5.0.2 has 17.12.0 in its lockfile and runs 17.6.1. [`validate-release-please-config`](../validate-release-please-config/) takes its schema version from the lockfile, so the two can differ for such a release.
+`package.json` pins `release-please`, and Renovate updates it. [`validate-release-please-config`](../validate-release-please-config/) builds its schema from the same pin, so the config check always matches the version that runs.
 
 ## Tests
 

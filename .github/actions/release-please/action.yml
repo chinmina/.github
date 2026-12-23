@@ -4,7 +4,7 @@ description: >-
   request's BEGIN_COMMIT_OVERRIDE block printed beneath its changelog entry.
   Inputs, defaults and outputs match the official action.
 
-# Kept identical to googleapis/release-please-action's action.yml.
+# As in googleapis/release-please-action v5.0.4.
 inputs:
   token:
     description: 'GitHub token for creating and grooming release PRs, defaults to using secrets.GITHUB_TOKEN'
