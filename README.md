@@ -92,7 +92,6 @@ To tell contributors to a repository about the plugin, commit this to its `.clau
 ```text
 .claude-plugin/       Claude Code plugin listing for the skills
 .github/
-├── PULL_REQUEST_TEMPLATE.md  Default for chinmina repositories without their own
 ├── actions/          Composite actions used by the reusable workflows
 ├── workflows/        Reusable workflows, and this repository's own CI
 └── zizmor.yml        Pinning policy for actions
