@@ -63,6 +63,26 @@ Agent skills in [`skills/`](skills/):
 | [`pr-changelog-entry`](skills/pr-changelog-entry/SKILL.md) | Write a pull request's changelog entry, with an explanatory body, for release-please to print |
 | [`docs`](skills/docs/SKILL.md) | Write and edit documentation in GitHub Flavored Markdown, in the house voice |
 
+The first two are also a Claude Code plugin, for use in other repositories:
+
+```sh
+claude plugin marketplace add chinmina/.github
+claude plugin install chinmina@chinmina
+```
+
+To tell contributors to a repository about the plugin, commit this to its `.claude/settings.json`. Claude Code then registers the marketplace for anyone who trusts the folder. Each person still installs the plugin once.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "chinmina": {
+      "source": { "source": "github", "repo": "chinmina/.github" }
+    }
+  },
+  "enabledPlugins": { "chinmina@chinmina": true }
+}
+```
+
 ## Documentation
 
 [`docs/`](docs/) is split into guides, for doing a task, and reference, for looking up facts. See the [documentation index](docs/README.md).
@@ -70,7 +90,9 @@ Agent skills in [`skills/`](skills/):
 ## Repository layout
 
 ```text
+.claude-plugin/       Claude Code plugin listing for the skills
 .github/
+├── PULL_REQUEST_TEMPLATE.md  Default for chinmina repositories without their own
 ├── actions/          Composite actions used by the reusable workflows
 ├── workflows/        Reusable workflows, and this repository's own CI
 └── zizmor.yml        Pinning policy for actions

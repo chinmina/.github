@@ -1,0 +1,16 @@
+{
+  "name": "chinmina",
+  "description": "Agent skills for working in repositories that use chinmina's shared automation",
+  "owner": {
+    "name": "chinmina"
+  },
+  "plugins": [
+    {
+      "name": "chinmina",
+      "description": "Write changelog entries in pull requests, and onboard repositories to the shared Renovate config",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/pr-changelog-entry", "./skills/renovate-onboard"]
+    }
+  ]
+}
