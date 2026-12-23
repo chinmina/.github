@@ -1,0 +1,20 @@
+{
+  "name": "@chinmina/release-please-action",
+  "version": "0.0.0",
+  "private": true,
+  "description": "release-please with commit bodies in the changelog. Installed at run time by index.js; not published.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test 'test/*.test.js'"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "@actions/core": "1.11.1",
+    "release-please": "17.6.1"
+  },
+  "devDependencies": {
+    "js-yaml": "4.3.3"
+  }
+}

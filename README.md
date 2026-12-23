@@ -93,6 +93,7 @@ mise exec -- actionlint
 mise exec -- zizmor .
 .github/actions/validate-release-please-config/test/run.sh
 (cd .github/actions/npm-publish && bun install && bun test && bun run typecheck)
+(cd .github/actions/release-please && npm ci --ignore-scripts && npm test)
 ```
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/).
