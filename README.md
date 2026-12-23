@@ -4,7 +4,7 @@ The `.github` repository for the [chinmina](https://github.com/chinmina) organis
 
 - **A release pipeline** of reusable GitHub Actions workflows that test, build, attest, and publish Go and Bun tools and Go libraries.
 - **A shared Renovate config** that consuming repositories extend.
-- **Agent skills** for onboarding repositories and writing documentation.
+- **Agent skills** for onboarding repositories, writing changelog entries, and writing documentation.
 - **The organisation profile** shown on [github.com/chinmina](https://github.com/chinmina).
 
 ## Release pipeline
@@ -60,6 +60,7 @@ Agent skills in [`skills/`](skills/):
 | Skill | Use |
 | ----- | --- |
 | [`renovate-onboard`](skills/renovate-onboard/SKILL.md) | Create or migrate a repository's `renovate.json5` to extend the shared config |
+| [`pr-changelog-entry`](skills/pr-changelog-entry/SKILL.md) | Write a pull request's changelog entry, with an explanatory body, for release-please to print |
 | [`docs`](skills/docs/SKILL.md) | Write and edit documentation in GitHub Flavored Markdown, in the house voice |
 
 ## Documentation
