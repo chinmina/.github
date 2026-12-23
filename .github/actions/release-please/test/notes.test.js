@@ -59,6 +59,17 @@ test('prints a multi-paragraph body beneath its entry', async () => {
   assert.equal(await sectionsOf('fix: a\n\nOne\nwrapped.\n\nTwo.'), fixWith('  One\n  wrapped.\n\n  Two.'));
 });
 
+test('reads an override collapsed inside <details> in the PR description', async () => {
+  const raw = commit('');
+  raw.pullRequest.body = [
+    'What this PR does.',
+    '<details>\n<summary>Commit message</summary>',
+    'BEGIN_COMMIT_OVERRIDE\nfix: a\n\nWhy.\nEND_COMMIT_OVERRIDE',
+    '</details>\n',
+  ].join('\n\n').replaceAll('\n', '\r\n');
+  assert.equal(await sections([raw]), fixWith('  Why.'));
+});
+
 test('leaves the notes of commits without bodies exactly as release-please builds them', async () => {
   const raw = [
     {...commit(''), pullRequest: undefined, message: 'fix: b (#7)\n\nNot in an override.'},
