@@ -91,10 +91,13 @@
       groupName: "Bun",
     },
     {
-      description: "The release-please action runs the version bundled by the release-please-action that release-please.yml pins. Its tests fail when that pin moves; update it there.",
-      matchDepNames: ["release-please"],
-      matchFileNames: [".github/actions/release-please/package.json"],
-      enabled: false,
+      // Majors are not split out: an action major can carry a library minor, and
+      // the release-please action's tests fail unless both move together.
+      description: "Bump release-please-action and the release-please library in our own action together, so both run the same version.",
+      matchPackageNames: ["googleapis/release-please-action", "release-please"],
+      groupName: "release-please",
+      separateMajorMinor: false,
+      separateMultipleMajor: false,
     },
     {
       description: "The release-please action runs on the runner's node24.",

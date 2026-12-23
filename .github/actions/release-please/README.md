@@ -55,7 +55,7 @@ It is a JavaScript action because a composite action can only declare fixed outp
 
 ## Keeping up with the official action
 
-`release-please` is pinned to the version inside the official action that [`release-please.yml`](../../workflows/release-please.yml) pins. Renovate does not update it here. When the official pin moves, [`test/upstream.test.js`](test/upstream.test.js) fails in that pull request if the version or the inputs differ. To follow it:
+`release-please` is pinned to the version inside the official action that [`release-please.yml`](../../workflows/release-please.yml) pins. Renovate updates the two in one pull request, and [`test/upstream.test.js`](test/upstream.test.js) fails there if the versions or the inputs differ. That happens when the library is released before an official action that bundles it: wait for the action, or set the version it bundles:
 
 ```sh
 npm install --save-exact --ignore-scripts release-please@<version>
