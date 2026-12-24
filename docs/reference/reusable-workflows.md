@@ -60,7 +60,7 @@ The caller passes each secret by name, for example `RELEASE_PLEASE_CLIENT_ID: ${
 1. Mint an installation token with `contents: write` and `pull-requests: write`, from the GitHub App or octo-sts.
 2. Fetch the config file at the pushed commit.
 3. Validate it with [`validate-release-please-config`](../../.github/actions/validate-release-please-config/). See [release-please config](repository-configuration.md#release-please-config).
-4. Run the [`release-please`](../../.github/actions/release-please/) action. It behaves as `googleapis/release-please-action` does, and also prints commit bodies from `BEGIN_COMMIT_OVERRIDE` blocks in the changelog and adds missing pull request numbers. The [`pr-changelog-entry`](../../skills/pr-changelog-entry/SKILL.md) skill covers writing them.
+4. Run the [`release-please`](../../.github/actions/release-please/) action. It behaves as `googleapis/release-please-action` does, and also prints commit bodies from `BEGIN_COMMIT_OVERRIDE` blocks in the changelog and adds missing pull request numbers. Bodies are not printed with `"changelog-type": "github"` or the `ruby-yoshi` release type. The [`pr-changelog-entry`](../../skills/pr-changelog-entry/SKILL.md) skill covers writing them.
 5. When a release was created, confirm the `v*` tag exists and points at the release commit. The job fails if it does not.
 
 ## `goreleaser-release.yml`

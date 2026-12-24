@@ -11,8 +11,9 @@ description: >
   or when asked to add release notes or commit remarks to a PR.
 compatibility: >
   Bodies are printed only in repositories whose release-please workflow calls
-  chinmina/.github's release-please.yml or its release-please action. Editing
-  an existing PR needs an authenticated gh CLI.
+  chinmina/.github's release-please.yml or its release-please action, and not
+  with "changelog-type": "github" or the ruby-yoshi release type. Editing an
+  existing PR needs an authenticated gh CLI.
 ---
 
 # PR changelog entry
@@ -60,7 +61,9 @@ only to refer to a different PR or issue on purpose, such as
 **Body.** Leave a blank line after the title. Write for someone reading release
 notes: the effect on them first, then the reason. Leave out how the code
 changed, test details and review history. Paragraphs, lists and fenced code
-work. HTML is printed as text.
+work. HTML is printed as text, with an invisible character after the `<` of
+anything tag-like, such as `Map<String>`. This applies in code too, so avoid it
+in code that readers will copy.
 
 **Breaking changes.** Put `!` in the title and end with a
 `BREAKING CHANGE: <what to do>` footer. The footer is printed in its own section,
@@ -110,5 +113,6 @@ gh pr view <NUMBER> --json body --jq .body > <FILE>
 gh pr edit <NUMBER> --body-file <FILE>
 ```
 
-This also works after the PR is merged, until its release is cut. The release
-PR picks up the edit the next time the release-please workflow runs.
+This also works after the PR is merged, until the release PR is merged. The
+release PR picks up the edit the next time the release-please workflow runs, so
+check that it has before merging it.
