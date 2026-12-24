@@ -4,7 +4,7 @@ The `.github` repository for the [chinmina](https://github.com/chinmina) organis
 
 - **A release pipeline** of reusable GitHub Actions workflows that test, build, attest, and publish Go and Bun tools and Go libraries.
 - **A shared Renovate config** that consuming repositories extend.
-- **Agent skills** for onboarding repositories and writing documentation.
+- **Agent skills** for onboarding repositories, writing changelog entries, and writing documentation.
 - **The organisation profile** shown on [github.com/chinmina](https://github.com/chinmina).
 
 ## Release pipeline
@@ -60,7 +60,28 @@ Agent skills in [`skills/`](skills/):
 | Skill | Use |
 | ----- | --- |
 | [`renovate-onboard`](skills/renovate-onboard/SKILL.md) | Create or migrate a repository's `renovate.json5` to extend the shared config |
+| [`pr-changelog-entry`](skills/pr-changelog-entry/SKILL.md) | Write a pull request's changelog entry, with an explanatory body, for release-please to print |
 | [`docs`](skills/docs/SKILL.md) | Write and edit documentation in GitHub Flavored Markdown, in the house voice |
+
+The first two are also a Claude Code plugin, for use in other repositories:
+
+```sh
+claude plugin marketplace add chinmina/.github
+claude plugin install chinmina@chinmina
+```
+
+To tell contributors to a repository about the plugin, commit this to its `.claude/settings.json`. Claude Code then registers the marketplace for anyone who trusts the folder. Each person still installs the plugin once.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "chinmina": {
+      "source": { "source": "github", "repo": "chinmina/.github" }
+    }
+  },
+  "enabledPlugins": { "chinmina@chinmina": true }
+}
+```
 
 ## Documentation
 
@@ -69,6 +90,7 @@ Agent skills in [`skills/`](skills/):
 ## Repository layout
 
 ```text
+.claude-plugin/       Claude Code plugin listing for the skills
 .github/
 ├── actions/          Composite actions used by the reusable workflows
 ├── workflows/        Reusable workflows, and this repository's own CI
@@ -93,6 +115,7 @@ mise exec -- actionlint
 mise exec -- zizmor .
 .github/actions/validate-release-please-config/test/run.sh
 (cd .github/actions/npm-publish && bun install && bun test && bun run typecheck)
+(cd .github/actions/release-please && npm ci --ignore-scripts && npm test)
 ```
 
 Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/).

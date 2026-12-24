@@ -63,7 +63,7 @@ The pipeline is compatible with [immutable releases](https://docs.github.com/en/
 
 ### Validation
 
-`release-please.yml` validates the config before release-please runs. The check uses release-please's own schema for the version bundled by the pinned release-please-action, tightened so an unknown key fails at every level. release-please ignores unknown keys, so a misspelt setting would otherwise be silently off.
+`release-please.yml` validates the config before release-please runs. The check uses release-please's own schema for the version pinned by the [`release-please`](../../.github/actions/release-please/) action, tightened so an unknown key fails at every level. release-please ignores unknown keys, so a misspelt setting would otherwise be silently off.
 
 ### Manifest
 
@@ -74,6 +74,18 @@ The pipeline is compatible with [immutable releases](https://docs.github.com/en/
   ".": "0.0.0"
 }
 ```
+
+## Changelog entries
+
+release-please builds each entry from the squash commit title. A `BEGIN_COMMIT_OVERRIDE` block in the pull request description replaces the title and adds an explanation beneath it. The [`pr-changelog-entry`](../../skills/pr-changelog-entry/SKILL.md) skill covers the format.
+
+| Item | Behaviour |
+| ---- | --------- |
+| Merge method | Squash merging is the standard. Other methods can repeat an override's entries, once for each commit in the pull request. |
+| When descriptions are read | Every `release-please.yml` run reads the current description of each unreleased pull request, including those from forks. Edits made after the Release PR is merged have no effect. |
+
+> [!IMPORTANT]
+> Review the changelog and version in the Release PR before merging it, and do not enable auto-merge on it. A pull request's author, including an outside contributor, can edit its description after it is merged. That edit can change the changelog and the next version.
 
 ## goreleaser config
 

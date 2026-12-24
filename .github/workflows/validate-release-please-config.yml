@@ -1,8 +1,7 @@
 name: Validate release-please config check
 
-# Catches a bump to the validator or to release-please-action (whose bundled
-# release-please sets the schema) that would break consumers' release runs, in
-# the PR that makes it.
+# Catches a bump to the validator or to release-please (whose version sets the
+# schema) that would break consumers' release runs, in the PR that makes it.
 
 # No workflow-level GITHUB_TOKEN scope; the single job grants exactly what it needs.
 permissions: {}
@@ -11,7 +10,7 @@ on:
   pull_request:
     paths:
       - ".github/actions/validate-release-please-config/**"
-      - ".github/workflows/release-please.yml"
+      - ".github/actions/release-please/package.json"
       - ".github/workflows/validate-release-please-config.yml"
 
 # Only the latest push to a PR needs validating; cancel superseded runs.
