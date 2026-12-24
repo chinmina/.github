@@ -8,4 +8,4 @@ shfmt = "3.15.0"
 zizmor = "1.33.1"
 # Bun runs the npm-publish action's TypeScript generation + `bun test` +
 # `tsc --noEmit` type check. Node 24 is provided by the CI runner / setup-node.
-bun = "1.4.5"
+bun = "1.5.0"
