@@ -11,7 +11,7 @@
     "node": "24.x"
   },
   "dependencies": {
-    "@actions/core": "1.11.1",
+    "@actions/core": "3.0.1",
     "release-please": "17.13.1"
   },
   "devDependencies": {
